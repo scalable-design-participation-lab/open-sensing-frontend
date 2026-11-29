@@ -24,7 +24,7 @@
     >
       <GenericFilterSidebar
         :is-visible="true"
-        title="Download Options"
+        :title="t('Download Options')"
         :filter-sections="filterSections"
         @close="$emit('close')"
         @filter-change="handleFilterChange"
@@ -32,7 +32,9 @@
       >
         <template #before-filters>
           <div class="mb-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-2">File Format</h3>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">
+              {{ t('File Format') }}
+            </h3>
             <div class="flex space-x-4">
               <URadio
                 v-model="fileFormat"
@@ -60,7 +62,7 @@
             @click="$emit('close')"
             data-test="cancel-button"
           >
-            Cancel
+            {{ t('Cancel') }}
           </UButton>
           <UButton
             color="blue"
@@ -72,7 +74,7 @@
             <template #leading>
               <UIcon name="i-heroicons-arrow-down-tray" />
             </template>
-            Download
+            {{ t('Download') }}
           </UButton>
         </template>
       </GenericFilterSidebar>
@@ -82,6 +84,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { t } from '../utils/i18n'
 
 /**
  * Props for the DownloadPopup component

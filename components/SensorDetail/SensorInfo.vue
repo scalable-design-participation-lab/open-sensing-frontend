@@ -13,7 +13,7 @@
   <UCard class="flex-1">
     <template #header>
       <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-        Sensor Information
+        {{ t('Sensor Information') }}
       </h3>
     </template>
 
@@ -23,16 +23,18 @@
         :key="item.label"
         class="flex justify-between items-center"
       >
-        <span class="text-gray-600 dark:text-gray-300">{{ item.label }}</span>
+        <span class="text-gray-600 dark:text-gray-300">{{
+          t(item.label)
+        }}</span>
         <span
           v-if="item.label === 'Air Quality Index'"
           class="font-semibold"
           :style="{ color: item.color || 'inherit' }"
         >
-          {{ item.value || 'N/A' }}
+          {{ item.value || t('N/A') }}
         </span>
         <span v-else :class="[item.color, 'dark:text-white']">
-          {{ item.value || 'N/A' }}
+          {{ item.value || t('N/A') }}
         </span>
       </div>
     </div>
@@ -43,6 +45,7 @@
 import { computed, watch } from 'vue'
 import type { Sensor } from '../../stores/sensorDetail'
 import { useAqiStore } from '../../stores/useAqi'
+import { t } from '../../utils/i18n'
 
 interface Props {
   selectedSensor: Sensor | null
@@ -84,23 +87,23 @@ const aqiError = computed(() => aqiStore.error)
 const sensorInfoItems = computed(() => {
   if (!props.selectedSensor) {
     return [
-      { label: 'Signal Strength', value: 'N/A', color: 'text-gray-500' },
-      { label: 'Air Quality Index', value: 'Unknown', color: '#9ca3af' },
-      { label: 'Location', value: 'N/A', color: 'text-gray-500' },
+      { label: 'Signal Strength', value: t('N/A'), color: 'text-gray-500' },
+      { label: 'Air Quality Index', value: t('Unknown'), color: '#9ca3af' },
+      { label: 'Location', value: t('N/A'), color: 'text-gray-500' },
     ]
   }
 
-  let aqiLabel = 'Loading…'
+  let aqiLabel = t('Loading…')
   let aqiColor = '#9ca3af'
 
   if (!aqiLoading.value) {
     if (aqiError.value) {
-      aqiLabel = 'Unavailable'
+      aqiLabel = t('Unavailable')
     } else if (aqiData.value && aqiData.value.aqi != null) {
-      aqiLabel = `${aqiData.value.aqi} (${aqiData.value.category})`
+      aqiLabel = `${aqiData.value.aqi} (${t(aqiData.value.category)})`
       aqiColor = aqiData.value.color || '#9ca3af'
     } else {
-      aqiLabel = 'Unavailable'
+      aqiLabel = t('Unavailable')
     }
   }
 
@@ -117,7 +120,7 @@ const sensorInfoItems = computed(() => {
     },
     {
       label: 'Location',
-      value: props.selectedSensor.ecohub_location || 'Unknown',
+      value: props.selectedSensor.ecohub_location || t('Unknown'),
       color: 'text-gray-900',
     },
   ]

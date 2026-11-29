@@ -17,7 +17,7 @@
         class="text-xl font-bold text-gray-800 dark:text-white"
         data-testid="location-header"
       >
-        Location
+        {{ t('Location') }}
       </h2>
     </template>
 
@@ -73,7 +73,7 @@
         class="flex items-center justify-center h-full bg-gray-100 dark:bg-gray-800"
       >
         <p class="text-gray-500 dark:text-gray-400">
-          No location data available
+          {{ t('No location data available') }}
         </p>
       </div>
     </div>
@@ -84,6 +84,7 @@
 import { ref, computed } from 'vue'
 import { useGeographic } from 'ol/proj'
 import type { Sensor } from '../../stores/sensorDetail'
+import { t } from '../../utils/i18n'
 
 useGeographic()
 

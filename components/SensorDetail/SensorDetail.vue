@@ -39,7 +39,9 @@
         <!-- Body -->
         <div class="p-1 md:p-6">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4">
-            <span class="text-sm text-gray-600">Temperature Unit:</span>
+            <span class="text-sm text-gray-600">{{
+              t('Temperature Unit:')
+            }}</span>
             <URadio
               v-model="temperatureUnit"
               name="temp-unit"
@@ -94,7 +96,7 @@
             <template #header>
               <div class="flex flex-wrap justify-between items-center gap-2">
                 <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100">
-                  Sensor Data
+                  {{ t('Sensor Data') }}
                 </h2>
                 <GenericDateRangePicker v-model="dateRangeForSensorQuery" />
               </div>
@@ -141,7 +143,7 @@
                   data-testid="reset-charts-button"
                   @click="resetAllCharts"
                 >
-                  Reset All Charts
+                  {{ t('Reset All Charts') }}
                 </UButton>
                 <div
                   v-if="globalDateRange.length === 2"
@@ -172,6 +174,7 @@ import { useResizeObserver } from '@vueuse/core'
 import { SENSOR_METRICS } from '../../constants/metrics'
 import GenericDateRangePicker from '../FilterSidebar/GenericDateRangePicker.vue'
 import { sub } from 'date-fns'
+import { t, lang } from '../../utils/i18n'
 import { isNumber } from 'util'
 
 /**
@@ -574,7 +577,7 @@ const resetAllCharts = () => {
 const formatDateRange = (range) => {
   if (range.length !== 2) return ''
   const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
+    return new Date(date).toLocaleDateString(lang(), {
       month: 'short',
       day: 'numeric',
       year: '2-digit',

@@ -39,7 +39,7 @@
         </div>
         <button
           class="w-12 h-12 rounded-full bg-white dark:bg-slate-950 flex items-center justify-center font-semibold text-lg md:text-xl cursor-pointer shadow-md hover:bg-slate-950 hover:text-white dark:hover:bg-slate-700"
-          aria-label="Help"
+          :aria-label="t('Help')"
           @click="showAboutPopup = true"
         >
           ?
@@ -54,6 +54,7 @@
 
 <script setup lang="ts">
 import { PropType, ref } from 'vue'
+import { t } from '../../utils/i18n'
 
 // Add ref for AboutPopup
 const showAboutPopup = ref(false)

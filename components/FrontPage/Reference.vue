@@ -11,12 +11,14 @@
 
 <template>
   <div>
-    <h2>Publication</h2>
+    <h2>{{ t('Publication') }}</h2>
     <UAccordion :items="items" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '../../utils/i18n'
+
 /**
  * Props for the Reference component
  * @typedef {Object} ReferenceProps

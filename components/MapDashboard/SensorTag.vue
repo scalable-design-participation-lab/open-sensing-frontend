@@ -24,21 +24,21 @@
     >
       <button
         class="-m-1 p-2"
-        aria-label="Previous sensor"
+        :aria-label="t('Previous sensor')"
         @click="sensorDetailStore.selectPreviousSensor"
       >
         <UIcon name="i-heroicons-arrow-left" class="block" />
       </button>
       <button
         class="p-2"
-        aria-label="Next sensor"
+        :aria-label="t('Next sensor')"
         @click="sensorDetailStore.selectNextSensor"
       >
         <UIcon name="i-heroicons-arrow-right" class="block" />
       </button>
       <button
         class="-m-1 ml-auto p-2"
-        aria-label="Open sensor details"
+        :aria-label="t('Open sensor details')"
         @click="openSensorDetail"
       >
         <UIcon name="i-heroicons-arrow-up-right" class="block" />
@@ -52,10 +52,9 @@
     </p>
     <p class="mt-1">
       {{ selectedSensor.temperature.toFixed(1) }}°C ·
-      {{ selectedSensor.humidity.toFixed(0) }}% humidity<template
-        v-if="aqi && aqi.aqi !== null"
-      >
-        · AQI {{ aqi.aqi }} ({{ aqi.category }})</template
+      {{ selectedSensor.humidity.toFixed(0) }}% {{ t('humidity')
+      }}<template v-if="aqi && aqi.aqi !== null">
+        · {{ t('AQI') }} {{ aqi.aqi }} ({{ t(aqi.category) }})</template
       >
     </p>
   </div>
@@ -104,7 +103,7 @@
     <div class="p-4">
       <h3 class="text-lg font-semibold mb-1">{{ selectedSensor.location }}</h3>
       <span class="text-sm text-gray-500 block mb-4">
-        Last updated: {{ selectedSensor.timestamp }}
+        {{ t('Last updated:') }} {{ selectedSensor.timestamp }}
       </span>
       <div class="grid grid-cols-2 gap-4">
         <div class="flex items-center">
@@ -117,12 +116,13 @@
         </div>
         <div class="flex items-center">
           <UIcon name="i-heroicons-sparkles" class="mr-2 text-gray-600" />
-          <span v-if="aqiStore.loading">Loading…</span>
+          <span v-if="aqiStore.loading">{{ t('Loading…') }}</span>
           <span
             v-else-if="aqi && aqi.aqi !== null"
             :style="{ color: aqi.color ?? undefined }"
           >
-            {{ aqi.aqi }} <span class="text-xs">({{ aqi.category }})</span>
+            {{ aqi.aqi }}
+            <span class="text-xs">({{ t(aqi.category) }})</span>
           </span>
           <span v-else>—</span>
         </div>
@@ -141,6 +141,7 @@ import { formatDistanceToNowStrict, isValid } from 'date-fns'
 import { useSensorDetailStore } from '../../stores/sensorDetail'
 import type { Sensor } from '../../stores/sensorDetail'
 import { useAqiStore } from '../../stores/useAqi'
+import { t, lang, dateLocale } from '../../utils/i18n'
 
 interface MarkerPosition {
   x: number
@@ -185,8 +186,10 @@ const selectedSensor = computed(() => {
     temperature: sensor.temperature,
     humidity: sensor.relative_humidity,
     batteryLevel: 100,
-    updatedAgo: isValid(ts) ? formatDistanceToNowStrict(ts) : '',
-    timestamp: ts.toLocaleString('en-US', {
+    updatedAgo: isValid(ts)
+      ? formatDistanceToNowStrict(ts, { locale: dateLocale() })
+      : '',
+    timestamp: ts.toLocaleString(lang(), {
       timeZone: 'America/New_York',
       year: 'numeric',
       month: '2-digit',

@@ -31,6 +31,7 @@ import * as echarts from 'echarts'
 import { useDashboardStore } from '../../stores/dashboard'
 import { storeToRefs } from 'pinia'
 import { useResizeObserver } from '@vueuse/core'
+import { t, lang } from '../../utils/i18n'
 
 const props = defineProps({
   metric: {
@@ -149,9 +150,12 @@ const createChart = () => {
 
     const getMetricLabel = () => {
       if (props.metric.label.toLowerCase().includes('temperature')) {
-        return props.metric.label.replace('(°C)', `(°${props.temperatureUnit})`)
+        return t(props.metric.label).replace(
+          '(°C)',
+          `(°${props.temperatureUnit})`
+        )
       }
-      return props.metric.label
+      return t(props.metric.label)
     }
 
     const narrow = chartContainer.value.clientWidth < 500
@@ -177,9 +181,9 @@ const createChart = () => {
           const unit = props.metric.label.toLowerCase().includes('temperature')
             ? `°${props.temperatureUnit}`
             : ''
-          return `${date.toLocaleString()}<br/>${getMetricLabel()}: ${value.toFixed(
-            2
-          )}${unit}`
+          return `${date.toLocaleString(
+            lang()
+          )}<br/>${getMetricLabel()}: ${value.toFixed(2)}${unit}`
         },
       },
       // On a phone a centered title runs under the toolbox icons.
@@ -192,9 +196,10 @@ const createChart = () => {
         feature: {
           dataZoom: {
             yAxisIndex: 'none',
+            title: { zoom: t('Zoom'), back: t('Undo zoom') },
           },
-          restore: {},
-          saveAsImage: {},
+          restore: { title: t('Restore') },
+          saveAsImage: { title: t('Save as image') },
         },
       },
       xAxis: {
@@ -205,7 +210,7 @@ const createChart = () => {
         axisLabel: {
           formatter: function (value: number) {
             const date = new Date(value)
-            return date.toLocaleDateString('en-US', {
+            return date.toLocaleDateString(lang(), {
               month: '2-digit',
               day: '2-digit',
             })
@@ -225,7 +230,7 @@ const createChart = () => {
           label: {
             formatter: function (params: any) {
               const date = new Date(params.value)
-              return date.toLocaleDateString('en-US', {
+              return date.toLocaleDateString(lang(), {
                 year: 'numeric',
                 month: '2-digit',
                 day: '2-digit',

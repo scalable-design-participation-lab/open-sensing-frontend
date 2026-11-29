@@ -19,7 +19,7 @@
 <template>
   <div class="flex flex-col gap-2.5">
     <UButton size="sm" color="gray" variant="soft" @click="toggleAll">
-      {{ allSelected ? 'Deselect All' : 'Select All' }}
+      {{ allSelected ? t('Deselect All') : t('Select All') }}
     </UButton>
     <UCheckbox
       v-for="item in items"
@@ -35,6 +35,7 @@
 
 <script setup>
 import { ref, watch, onMounted, computed } from 'vue'
+import { t } from '../../utils/i18n'
 
 /**
  * Props for the GenericCheckboxGroup component
