@@ -23,6 +23,23 @@ describe('i18n', () => {
     expect(lang()).toBe('en')
   })
 
+  it('lets ?lang= in the URL override the browser language', async () => {
+    vi.resetModules() // the override is module state: keep it out of other tests
+    const fresh = await import('./i18n')
+
+    history.replaceState({}, '', '/?lang=es')
+    expect(fresh.lang()).toBe('es')
+    history.replaceState({}, '', '/about') // in-app navigation drops the query
+    expect(fresh.lang()).toBe('es')
+
+    useLanguage('es-MX')
+    history.replaceState({}, '', '/?lang=en')
+    expect(fresh.lang()).toBe('en')
+    history.replaceState({}, '', '/?lang=xx') // unsupported: English
+    expect(fresh.lang()).toBe('en')
+    history.replaceState({}, '', '/')
+  })
+
   it('has a Spanish entry for every literal t() call in the source', () => {
     const files = ['app.vue', 'pages', 'components', 'stores'].flatMap((p) =>
       p.includes('.')

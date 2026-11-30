@@ -6,19 +6,31 @@ import es from '../locales/es.json'
 const dictionaries: Record<string, Record<string, string>> = { es }
 const dateLocales: Record<string, typeof esDates> = { es: esDates }
 
+// Client only: on the server module state is shared between requests.
+let urlOverride = ''
+
 /**
- * UI language: the browser's preferred language, which follows the OS language
- * unless the user changed it. The server reads the same preference from the
+ * UI language: `?lang=es` (or `?lang=en`) in the URL, otherwise the browser's
+ * preferred language, which follows the OS language unless the user changed it.
+ * The server reads the same two things from the request URL and the
  * Accept-Language header, so SSR and hydration agree.
- * ponytail: fixed per page load, no switcher. Add a cookie override + reactive
- * state here if users ask to pick a language by hand.
+ * ponytail: the URL override lasts until the next full page load and there is
+ * no switcher. Store it in a cookie + reactive state here if users ask to pick
+ * a language by hand.
  */
 export const lang = (): string => {
-  const preferred =
-    (import.meta.server
-      ? useRequestHeaders()['accept-language']
-      : navigator.language) || ''
-  const code = preferred.trim().slice(0, 2).toLowerCase()
+  let preferred
+  if (import.meta.server) {
+    preferred =
+      useRequestURL().searchParams.get('lang') ||
+      useRequestHeaders()['accept-language']
+  } else {
+    // In-app navigation drops the query string, so remember the override.
+    urlOverride =
+      new URLSearchParams(location.search).get('lang') || urlOverride
+    preferred = urlOverride || navigator.language
+  }
+  const code = (preferred || '').trim().slice(0, 2).toLowerCase()
   return code in dictionaries ? code : 'en'
 }
 
