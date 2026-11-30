@@ -228,8 +228,10 @@
       <!-- Tray: tucks behind the dock (10px gap + 75px dock = 85px) -->
       <div
         v-if="tray.length"
-        class="card pointer-events-auto -mb-[85px] flex shrink-0 justify-center gap-[25px] pb-[97px] pt-4"
+        class="card pointer-events-auto -mb-[85px] flex shrink-0 justify-center pb-[97px] pt-4"
+        :class="tray.length > 5 ? 'gap-2.5' : 'gap-[25px]'"
       >
+        <!-- Six 48px buttons only fit a 375px phone with the tighter gap -->
         <button
           v-for="item in tray"
           :key="item.label"
@@ -237,7 +239,8 @@
           :aria-label="item.label"
           @click="item.action"
         >
-          <UIcon :name="item.icon" class="h-5 w-5" />
+          <UIcon v-if="item.icon" :name="item.icon" class="h-5 w-5" />
+          <span v-else class="font-semibold">{{ item.text }}</span>
         </button>
       </div>
 
@@ -277,7 +280,7 @@ import { useDashboardStore } from '../../stores/dashboard'
 import { useMapStore } from '../../stores/map'
 import MobileFilter from './MobileFilter.vue'
 import AboutPopup from '../AboutPopup.vue'
-import { t, lang } from '../../utils/i18n'
+import { t, lang, otherLang, switchLang } from '../../utils/i18n'
 
 defineProps({
   locations: { type: Array, default: () => [] },
@@ -342,6 +345,11 @@ const colorModeButton = {
 const trays = {
   menu: [
     colorModeButton,
+    {
+      text: otherLang().toUpperCase(),
+      label: otherLang() === 'es' ? 'Español' : 'English',
+      action: switchLang,
+    },
     {
       icon: 'i-heroicons-clock',
       label: t('Filters'),

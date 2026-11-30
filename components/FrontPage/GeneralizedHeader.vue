@@ -134,6 +134,18 @@
             {{ item.label }}
           </UButton>
         </template>
+        <!-- Language switch: labelled with the language it switches to -->
+        <UButton
+          :lang="otherLang()"
+          :aria-label="otherLang() === 'es' ? 'Español' : 'English'"
+          :class="[
+            `h-full px-2 md:px-3 lg:px-4 text-xs md:text-base lg:text-lg !bg-gray-50 hover:!bg-slate-950 hover:!text-white dark:!bg-slate-950 shadow-lg dark:hover:!bg-gray-800 text-black dark:text-white`,
+            shapeClass,
+          ]"
+          @click="switchLang"
+        >
+          {{ otherLang().toUpperCase() }}
+        </UButton>
         <!-- Dark Mode Toggle -->
         <UColorModeButton
           :class="[
@@ -159,6 +171,7 @@
 </template>
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { otherLang, switchLang } from '../../utils/i18n'
 
 // Add new refs for modals
 const showMenuModal = ref(false)

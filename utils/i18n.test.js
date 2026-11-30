@@ -1,13 +1,16 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
-import { t, lang } from './i18n'
+import { t, lang, otherLang } from './i18n'
 import es from '../locales/es.json'
 
 const useLanguage = (language) =>
   vi.spyOn(navigator, 'language', 'get').mockReturnValue(language)
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  document.cookie = 'lang=; path=/; max-age=0'
+})
 
 describe('i18n', () => {
   it('follows the browser language and falls back to English', () => {
@@ -23,20 +26,20 @@ describe('i18n', () => {
     expect(lang()).toBe('en')
   })
 
-  it('lets ?lang= in the URL override the browser language', async () => {
-    vi.resetModules() // the override is module state: keep it out of other tests
-    const fresh = await import('./i18n')
-
+  it('lets ?lang= in the URL override the browser language and remembers it', () => {
     history.replaceState({}, '', '/?lang=es')
-    expect(fresh.lang()).toBe('es')
-    history.replaceState({}, '', '/about') // in-app navigation drops the query
-    expect(fresh.lang()).toBe('es')
+    expect(lang()).toBe('es')
+    expect(otherLang()).toBe('en') // what the switcher offers
+    history.replaceState({}, '', '/about') // the query is gone, the cookie is not
+    expect(lang()).toBe('es')
 
     useLanguage('es-MX')
     history.replaceState({}, '', '/?lang=en')
-    expect(fresh.lang()).toBe('en')
+    expect(lang()).toBe('en')
+    history.replaceState({}, '', '/')
+    expect(lang()).toBe('en') // the saved choice beats the browser language
     history.replaceState({}, '', '/?lang=xx') // unsupported: English
-    expect(fresh.lang()).toBe('en')
+    expect(lang()).toBe('en')
     history.replaceState({}, '', '/')
   })
 
