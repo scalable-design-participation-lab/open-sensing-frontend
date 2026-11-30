@@ -1,6 +1,6 @@
 <template>
   <div v-if="isLoading" class="flex justify-center items-center h-screen">
-    Loading...
+    {{ t('Loading...') }}
   </div>
   <div v-else class="flex flex-col min-h-screen">
     <GeneralizedHeader
@@ -8,7 +8,7 @@
       :left-items="leftItems"
       :right-items="rightItems"
       logo-src="/arboretum_logo.svg"
-      logo-alt="Northeastern University Arboretum Logo"
+      :logo-alt="t('Northeastern University Arboretum Logo')"
       :show-icon="true"
     />
 
@@ -21,7 +21,7 @@
       <GenericFilterSidebar
         v-if="showFilter && !showDashboard"
         :is-visible="showFilter && !showDashboard"
-        title="Filters"
+        :title="t('Filters')"
         :filter-sections="filterSections"
         class="fixed top-[calc(4rem+6vh)] right-5 z-[1001] w-[calc(100%-2.5rem)] sm:w-[240px] md:w-[300px] lg:w-[360px] h-[calc(100vh-8rem-8vh)] max-h-[800px] overflow-auto"
         @close="closeFilter"
@@ -86,6 +86,7 @@ import { useMapStore } from '@/stores/map'
 import { useSensorDetailStore } from '@/stores/sensorDetail'
 import { useDatasetStore } from '@/stores/datasets'
 import { sub } from 'date-fns'
+import { t } from '@/utils/i18n'
 
 // Dashboard store
 const dashboardStore = useDashboardStore()
@@ -138,7 +139,7 @@ const listOfLocations = computed(() =>
   Object.keys(sensorDetailStore.clusterDetailsWithLabels).map((key) => {
     const cluster = sensorDetailStore.clusterDetailsWithLabels[key]
     return {
-      label: cluster.label || `Cluster ${cluster.id}`,
+      label: cluster.label || `${t('Cluster')} ${cluster.id}`,
       value: cluster.id,
       location: cluster.centroidCoords,
     }
@@ -148,7 +149,7 @@ const listOfLocations = computed(() =>
 const filterSections = computed(() => [
   {
     name: 'location',
-    label: 'Location Selection',
+    label: t('Location Selection'),
     icon: 'i-heroicons-map-pin',
     component: 'GenericCheckboxGroup',
     props: {
@@ -163,12 +164,12 @@ const filterSections = computed(() => [
   },
   {
     name: 'datasets',
-    label: 'Data Selection',
+    label: t('Data Selection'),
     icon: 'i-heroicons-chart-bar',
     component: 'GenericCheckboxGroup',
     props: {
       items: Object.keys(existingDatasets.value).map((dataset) => ({
-        label: dataset,
+        label: t(dataset),
         value: dataset,
       })),
       modelValue: existingDatasets.value,
@@ -176,7 +177,7 @@ const filterSections = computed(() => [
   },
   {
     name: 'datetime',
-    label: 'Date & Time',
+    label: t('Date & Time'),
     icon: 'i-heroicons-calendar',
     component: 'GenericDateRangePicker',
     props: {
@@ -188,7 +189,7 @@ const filterSections = computed(() => [
 const downloadFilterSections = computed(() => [
   {
     name: 'location',
-    label: 'Location Selection',
+    label: t('Location Selection'),
     icon: 'i-heroicons-map-pin',
     component: 'GenericCheckboxGroup',
     props: {
@@ -203,14 +204,14 @@ const downloadFilterSections = computed(() => [
   },
   {
     name: 'datasets',
-    label: 'Data Selection',
+    label: t('Data Selection'),
     icon: 'i-heroicons-chart-bar',
     component: 'GenericCheckboxGroup',
     props: {
       items: [
-        { label: 'Temperature', value: 'temperature' },
-        { label: 'Relative Humidity', value: 'relative_humidity' },
-        { label: 'VOC', value: 'voc' },
+        { label: t('Temperature'), value: 'temperature' },
+        { label: t('Relative Humidity'), value: 'relative_humidity' },
+        { label: t('VOC'), value: 'voc' },
         { label: 'NOx', value: 'nox' },
         { label: 'PM1', value: 'pm1' },
         { label: 'PM25', value: 'pm25' },
@@ -231,7 +232,7 @@ const downloadFilterSections = computed(() => [
   },
   {
     name: 'datetime',
-    label: 'Date & Time',
+    label: t('Date & Time'),
     icon: 'i-heroicons-calendar',
     component: 'GenericDateRangePicker',
     props: {
@@ -287,16 +288,20 @@ const resetAllFilters = () => {
 }
 
 const sensorTools = [
-  { icon: 'i-heroicons-solid:home', tooltip: 'Home', action: goHome },
-  { icon: 'i-heroicons-solid:filter', tooltip: 'Filter', action: toggleFilter },
+  { icon: 'i-heroicons-solid:home', tooltip: t('Home'), action: goHome },
+  {
+    icon: 'i-heroicons-solid:filter',
+    tooltip: t('Filter'),
+    action: toggleFilter,
+  },
   {
     icon: 'i-heroicons-solid:squares-2x2',
-    tooltip: 'Dashboard',
+    tooltip: t('Dashboard'),
     action: toggleDashboard,
   },
   {
     icon: 'i-heroicons-solid-map-pin',
-    tooltip: 'Jump to Location',
+    tooltip: t('Jump to Location'),
     action: () => {
       showLocationSelector.value = true
     },
@@ -340,7 +345,7 @@ const handleDownloadData = async ({ filters, format }) => {
     }
   } catch (error) {
     console.error('Error downloading data:', error)
-    alert(`Download failed: ${error.message || 'Unknown error'}`)
+    alert(`${t('Download failed:')} ${error.message || t('Unknown error')}`)
   }
 
   showDownloadPopup.value = false
@@ -363,7 +368,7 @@ const leftItems = ref([
 const rightItems = ref([
   {
     label: computed(() =>
-      currentMapType.value === 'light' ? 'Satellite Map' : 'Vector Map'
+      currentMapType.value === 'light' ? t('Satellite Map') : t('Vector Map')
     ),
     icon: computed(() =>
       currentMapType.value === 'light'
@@ -377,7 +382,7 @@ const rightItems = ref([
     },
   },
   {
-    label: 'Download',
+    label: t('Download'),
     icon: 'i-heroicons-arrow-down-tray-20-solid',
     color: 'gray',
     onClick: () => (showDownloadPopup.value = true),
@@ -419,7 +424,7 @@ onMounted(async () => {
     const cluster = processed[id]
     sensorDetailStore.clusterDetailsWithLabels[cluster.id] = {
       ...cluster,
-      label: 'Loading...',
+      label: t('Loading...'),
       isLoadingLabel: true,
     }
 

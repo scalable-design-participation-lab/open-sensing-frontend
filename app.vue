@@ -1,5 +1,6 @@
 <script setup>
 useHead({
+  htmlAttrs: { lang: lang() },
   link: [
     {
       rel: 'icon',

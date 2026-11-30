@@ -15,7 +15,7 @@
     class="flex flex-col gap-6 overflow-y-auto pl-8 pr-2 text-[15px] leading-[18px]"
   >
     <fieldset v-for="group in groups" :key="group.name">
-      <legend class="mb-3 text-[13px]">{{ group.label }}</legend>
+      <legend class="mb-3 text-[13px]">{{ t(group.label) }}</legend>
       <label
         v-for="item in group.items"
         :key="item.label"
@@ -27,16 +27,16 @@
           :checked="item.checked"
           @change="toggle(group, item.label)"
         />
-        {{ item.label }}
+        {{ t(item.label) }}
       </label>
     </fieldset>
 
     <fieldset>
-      <legend class="mb-3 text-[13px]">Time</legend>
+      <legend class="mb-3 text-[13px]">{{ t('Time') }}</legend>
       <div class="-ml-4 flex items-center gap-2 text-[13px]">
         <input
           type="date"
-          aria-label="From"
+          :aria-label="t('From')"
           class="chip min-w-0 flex-1"
           :value="toInput(dateRange?.start)"
           :max="toInput(dateRange?.end)"
@@ -45,7 +45,7 @@
         <UIcon name="i-heroicons-arrow-right" class="shrink-0" />
         <input
           type="date"
-          aria-label="To"
+          :aria-label="t('To')"
           class="chip min-w-0 flex-1"
           :value="toInput(dateRange?.end)"
           :min="toInput(dateRange?.start)"
@@ -60,7 +60,7 @@
           class="chip"
           @click="emitRange(preset.start(), new Date())"
         >
-          {{ preset.label }}
+          {{ t(preset.label) }}
         </button>
       </div>
     </fieldset>
@@ -72,6 +72,7 @@ import { computed } from 'vue'
 import { format, isValid, startOfDay, endOfDay, sub } from 'date-fns'
 import { useSensorDetailStore } from '../../stores/sensorDetail'
 import { useDatasetStore } from '../../stores/datasets'
+import { t } from '../../utils/i18n'
 
 const props = defineProps({
   dateRange: { type: Object, default: null },

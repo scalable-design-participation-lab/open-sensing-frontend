@@ -11,7 +11,7 @@
 
 <template>
   <section>
-    <h2>More in this series</h2>
+    <h2>{{ t('More in this series') }}</h2>
 
     <ULandingCard
       v-for="(item, index) in items"
@@ -29,6 +29,8 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '../../utils/i18n'
+
 /**
  * Props for the MoreInThisSeries component
  * @typedef {Object} MoreInThisSeriesProps

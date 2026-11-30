@@ -29,7 +29,7 @@
             {{ sensor.location }}
           </h3>
           <UBadge :color="getStatusColor(sensor.status)" class="mt-1">
-            {{ sensor.status }}
+            {{ t(sensor.status) }}
           </UBadge>
         </div>
         <div v-if="sensor.batteryLevel != null" class="flex items-center">
@@ -56,7 +56,7 @@
               {{ formatValue(field, sensor[field]) }}
             </span>
             <p class="text-xs text-gray-600 dark:text-white">
-              {{ formatLabel(field) }}
+              {{ t(formatLabel(field)) }}
             </p>
           </div>
         </div>
@@ -69,7 +69,7 @@
         class="mt-4 self-center transition-colors duration-300 hover:bg-blue-100"
         @click="$emit('open-details', sensor.id)"
       >
-        Details
+        {{ t('Details') }}
         <template #trailing>
           <UIcon name="i-heroicons-arrow-right" />
         </template>
@@ -80,6 +80,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { t } from '../../utils/i18n'
 
 /**
  * Represents a sensor with its properties.

@@ -23,6 +23,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AboutPopup from './AboutPopup.vue'
+import { t } from '../utils/i18n'
 
 const router = useRouter()
 const showAboutPopup = ref(false)
@@ -43,17 +44,17 @@ const isOpen = computed({
 
 const allItems = [
   {
-    label: 'Dashboard',
+    label: t('Dashboard'),
     endpoint: '/',
     action: 'home',
   },
   {
-    label: 'About',
+    label: t('About'),
     endpoint: '/about',
     action: 'about',
   },
   {
-    label: 'Help',
+    label: t('Help'),
     action: 'help',
   },
 ]

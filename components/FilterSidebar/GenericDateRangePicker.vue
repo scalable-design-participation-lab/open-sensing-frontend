@@ -31,7 +31,9 @@
             class="bg-white dark:bg-gray-800 rounded-lg shadow-lg m-2 p-4 md:p-6 max-w-3xl w-full max-h-[calc(100dvh-1rem)] overflow-y-auto"
           >
             <div class="flex justify-between items-center mb-4">
-              <h3 class="text-lg font-semibold">Select Date Range</h3>
+              <h3 class="text-lg font-semibold">
+                {{ t('Select Date Range') }}
+              </h3>
               <UButton
                 icon="i-heroicons-x-mark"
                 color="gray"
@@ -44,7 +46,7 @@
                 class="grid grid-cols-2 gap-1 md:flex md:flex-col md:gap-0 md:space-y-2"
               >
                 <UButton
-                  label="All Time"
+                  :label="t('All Time')"
                   color="gray"
                   variant="ghost"
                   class="justify-start"
@@ -86,6 +88,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { sub, format, isSameDay, isValid, type Duration } from 'date-fns'
+import { t, dateLocale } from '../../utils/i18n'
 
 /**
  * Props for the GenericDateRangePicker component
@@ -111,12 +114,12 @@ const emit = defineEmits(['update:modelValue'])
  * @type {Array<{ label: string, duration: Duration }>}
  */
 const ranges = [
-  { label: 'Last 7 days', duration: { days: 7 } },
-  { label: 'Last 14 days', duration: { days: 14 } },
-  { label: 'Last 30 days', duration: { days: 30 } },
-  { label: 'Last 3 months', duration: { months: 3 } },
-  { label: 'Last 6 months', duration: { months: 6 } },
-  { label: 'Last year', duration: { years: 1 } },
+  { label: t('Last 7 days'), duration: { days: 7 } },
+  { label: t('Last 14 days'), duration: { days: 14 } },
+  { label: t('Last 30 days'), duration: { days: 30 } },
+  { label: t('Last 3 months'), duration: { months: 3 } },
+  { label: t('Last 6 months'), duration: { months: 6 } },
+  { label: t('Last year'), duration: { years: 1 } },
 ]
 
 /**
@@ -141,15 +144,16 @@ const isOpen = ref(false)
  */
 const formatDateRange = computed(() => {
   if (isAllTimeSelected.value) {
-    return 'All Time'
+    return t('All Time')
   }
   if (isValid(selected.value.start) && isValid(selected.value.end)) {
-    return `${format(selected.value.start, 'd MMM, yyyy')} - ${format(
-      selected.value.end,
-      'd MMM, yyyy'
-    )}`
+    return `${format(selected.value.start, 'd MMM, yyyy', {
+      locale: dateLocale(),
+    })} - ${format(selected.value.end, 'd MMM, yyyy', {
+      locale: dateLocale(),
+    })}`
   }
-  return 'Select date range'
+  return t('Select date range')
 })
 
 watch(

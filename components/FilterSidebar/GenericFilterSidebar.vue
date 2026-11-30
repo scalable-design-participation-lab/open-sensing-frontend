@@ -87,7 +87,7 @@
               <template #leading>
                 <UIcon name="i-heroicons-arrow-path" />
               </template>
-              Reset
+              {{ t('Reset') }}
             </UButton>
           </slot>
         </div>
@@ -98,6 +98,7 @@
 
 <script setup>
 import { defineAsyncComponent } from 'vue'
+import { t } from '../../utils/i18n'
 import GenericCheckboxGroup from './GenericCheckboxGroup.vue'
 import GenericDateRangePicker from './GenericDateRangePicker.vue'
 

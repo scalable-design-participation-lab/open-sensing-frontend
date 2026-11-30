@@ -58,8 +58,8 @@
         data-testid="welcome"
       >
         <header class="flex items-center justify-between">
-          <h2 class="font-bold">Welcome to Open Sensing</h2>
-          <button class="round" aria-label="Close" @click="sheet = null">
+          <h2 class="font-bold">{{ t('Welcome to Open Sensing') }}</h2>
+          <button class="round" :aria-label="t('Close')" @click="sheet = null">
             <UIcon name="i-heroicons-x-mark" />
           </button>
         </header>
@@ -78,29 +78,33 @@
           </button>
         </div>
         <p>
-          Open Sensing shows real-time environmental data from open sensor
-          modules across the world. Tap a sensor on the map to see its latest
-          readings, or pick a location above to jump there.
+          {{
+            t(
+              'Open Sensing shows real-time environmental data from open sensor modules across the world. Tap a sensor on the map to see its latest readings, or pick a location above to jump there.'
+            )
+          }}
         </p>
         <!-- About and Help: what the desktop "⋯" menu and "?" button offer -->
         <div class="flex items-center justify-center gap-1">
-          <NuxtLink to="/about" class="px-4 py-3 underline">About</NuxtLink>
+          <NuxtLink to="/about" class="px-4 py-3 underline">{{
+            t('About')
+          }}</NuxtLink>
           <button
             class="rounded-full border border-black/60 px-5 py-3 dark:border-white/60"
             @click="sheet = null"
           >
-            Get started
+            {{ t('Get started') }}
           </button>
           <button class="px-4 py-3 underline" @click="showAbout = true">
-            Help
+            {{ t('Help') }}
           </button>
         </div>
       </section>
 
       <section v-else-if="sheet === 'assistant'" class="card sheet">
         <header class="flex items-center justify-between">
-          <h2 class="font-bold">Assistant</h2>
-          <button class="round" aria-label="Close" @click="sheet = null">
+          <h2 class="font-bold">{{ t('Assistant') }}</h2>
+          <button class="round" :aria-label="t('Close')" @click="sheet = null">
             <UIcon name="i-heroicons-arrow-down" />
           </button>
         </header>
@@ -108,13 +112,15 @@
         <button
           class="orb h-[60px] w-[60px] self-center"
           :class="{ 'animate-pulse': listening }"
-          aria-label="Start voice command"
+          :aria-label="t('Start voice command')"
           @click="listen"
         />
         <p aria-live="polite">
           {{
             heard ||
-            'Tap the circle and say “change the map style to vector”, “show filters”, or “open dashboard”.'
+            t(
+              'Tap the circle and say “change the map style to vector”, “show filters”, or “open dashboard”.'
+            )
           }}
         </p>
       </section>
@@ -125,7 +131,7 @@
         data-testid="sensor-list"
       >
         <li v-if="!filteredSensors.length" class="card p-5">
-          No sensors match the current filters.
+          {{ t('No sensors match the current filters.') }}
         </li>
         <li v-for="sensor in filteredSensors" :key="sensor.moduleid">
           <button
@@ -143,8 +149,8 @@
                   isActive(sensor)
                     ? `${sensor.temperature.toFixed(1)}°C · ${Math.round(
                         sensor.relative_humidity
-                      )}% humidity`
-                    : 'Inactive'
+                      )}% ${t('humidity')}`
+                    : t('Inactive')
                 }}
               </span>
             </span>
@@ -160,7 +166,9 @@
               >Open Sensing</span
             >
           </h2>
-          <p class="mt-2">An overview of all sensor data across the world.</p>
+          <p class="mt-2">
+            {{ t('An overview of all sensor data across the world.') }}
+          </p>
         </section>
         <div
           class="no-scrollbar pointer-events-auto -mx-2 flex shrink-0 snap-x gap-2 overflow-x-auto px-2 py-1"
@@ -175,7 +183,7 @@
               <button
                 v-if="card.open"
                 class="-m-3 p-3"
-                aria-label="Open dashboard"
+                :aria-label="t('Open dashboard')"
                 @click="card.open"
               >
                 <UIcon name="i-heroicons-arrow-up-right" />
@@ -204,8 +212,8 @@
 
       <section v-else-if="sheet === 'filter'" class="card sheet min-h-0">
         <header class="flex items-center justify-between">
-          <h2 class="font-bold">Filters</h2>
-          <button class="round" aria-label="Close" @click="sheet = null">
+          <h2 class="font-bold">{{ t('Filters') }}</h2>
+          <button class="round" :aria-label="t('Close')" @click="sheet = null">
             <UIcon name="i-heroicons-arrow-up-right" />
           </button>
         </header>
@@ -220,8 +228,10 @@
       <!-- Tray: tucks behind the dock (10px gap + 75px dock = 85px) -->
       <div
         v-if="tray.length"
-        class="card pointer-events-auto -mb-[85px] flex shrink-0 justify-center gap-[25px] pb-[97px] pt-4"
+        class="card pointer-events-auto -mb-[85px] flex shrink-0 justify-center pb-[97px] pt-4"
+        :class="tray.length > 5 ? 'gap-2.5' : 'gap-[25px]'"
       >
+        <!-- Six 48px buttons only fit a 375px phone with the tighter gap -->
         <button
           v-for="item in tray"
           :key="item.label"
@@ -229,17 +239,18 @@
           :aria-label="item.label"
           @click="item.action"
         >
-          <UIcon :name="item.icon" class="h-5 w-5" />
+          <UIcon v-if="item.icon" :name="item.icon" class="h-5 w-5" />
+          <span v-else class="font-semibold">{{ item.text }}</span>
         </button>
       </div>
 
       <nav
         class="card pointer-events-auto relative flex h-[75px] shrink-0 items-center justify-center gap-[18px] !rounded-[50px]"
-        aria-label="Main"
+        :aria-label="t('Main')"
       >
         <button
           class="grid h-11 w-11 place-items-center"
-          aria-label="Assistant"
+          :aria-label="t('Assistant')"
           :aria-pressed="sheet === 'assistant'"
           @click="toggle('assistant')"
         >
@@ -269,6 +280,7 @@ import { useDashboardStore } from '../../stores/dashboard'
 import { useMapStore } from '../../stores/map'
 import MobileFilter from './MobileFilter.vue'
 import AboutPopup from '../AboutPopup.vue'
+import { t, lang, otherLang, switchLang } from '../../utils/i18n'
 
 defineProps({
   locations: { type: Array, default: () => [] },
@@ -292,10 +304,14 @@ const sheet = ref('welcome')
 const showAbout = ref(false)
 
 const dockItems = [
-  { icon: 'i-heroicons-map', label: 'Map', sheet: null },
-  { icon: 'i-heroicons-list-bullet', label: 'Sensors', sheet: 'list' },
-  { icon: 'i-heroicons-information-circle', label: 'Report', sheet: 'report' },
-  { icon: 'i-heroicons-ellipsis-horizontal', label: 'More', sheet: 'menu' },
+  { icon: 'i-heroicons-map', label: t('Map'), sheet: null },
+  { icon: 'i-heroicons-list-bullet', label: t('Sensors'), sheet: 'list' },
+  {
+    icon: 'i-heroicons-information-circle',
+    label: t('Report'),
+    sheet: 'report',
+  },
+  { icon: 'i-heroicons-ellipsis-horizontal', label: t('More'), sheet: 'menu' },
 ]
 
 function toggle(name) {
@@ -313,7 +329,7 @@ const toggleMapStyle = () =>
 
 const mapStyleButton = {
   icon: 'i-heroicons-globe-americas',
-  label: 'Toggle map style',
+  label: t('Toggle map style'),
   action: toggleMapStyle,
 }
 // The header's UColorModeButton is hidden on phones. useColorMode is a Nuxt auto-import.
@@ -322,7 +338,7 @@ const colorModeButton = {
   get icon() {
     return colorMode.value === 'dark' ? 'i-heroicons-moon' : 'i-heroicons-sun'
   },
-  label: 'Toggle dark mode',
+  label: t('Toggle dark mode'),
   action: () =>
     (colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'),
 }
@@ -330,20 +346,25 @@ const trays = {
   menu: [
     colorModeButton,
     {
+      text: otherLang().toUpperCase(),
+      label: otherLang() === 'es' ? 'Español' : 'English',
+      action: switchLang,
+    },
+    {
       icon: 'i-heroicons-clock',
-      label: 'Filters',
+      label: t('Filters'),
       action: () => (sheet.value = 'filter'),
     },
     mapStyleButton,
     {
       icon: 'i-heroicons-arrow-down-tray',
-      label: 'Download data',
+      label: t('Download data'),
       action: () => emit('download'),
     },
     {
       // The welcome sheet doubles as the desktop toolbar's "Jump to Location"
       icon: 'i-heroicons-map-pin',
-      label: 'Jump to location',
+      label: t('Jump to location'),
       action: () => (sheet.value = 'welcome'),
     },
   ],
@@ -351,7 +372,7 @@ const trays = {
     mapStyleButton,
     {
       icon: 'i-heroicons-arrow-uturn-left',
-      label: 'Reset filters',
+      label: t('Reset filters'),
       action: () => emit('reset'),
     },
   ],
@@ -385,19 +406,22 @@ const reportCards = computed(() => {
       : '—'
   return [
     {
-      title: 'Sensors',
+      title: t('Sensors'),
       value: sensors.value.length,
       open: openDashboard,
       stats: [
-        { label: 'Active', value: active.length },
-        { label: 'Inactive', value: sensors.value.length - active.length },
+        { label: t('Active'), value: active.length },
+        {
+          label: t('Inactive'),
+          value: sensors.value.length - active.length,
+        },
       ],
     },
     {
-      title: 'Climate',
+      title: t('Climate'),
       value: avg('temperature', '°'),
       stats: [
-        { label: 'Humidity', value: avg('relative_humidity', '%') },
+        { label: t('Humidity'), value: avg('relative_humidity', '%') },
         { label: 'PM2.5', value: avg('pm25', '') },
       ],
     },
@@ -405,31 +429,32 @@ const reportCards = computed(() => {
 })
 
 // Voice commands via the browser's SpeechRecognition (Chrome, Safari).
-// ponytail: keyword matching, swap for a real intent parser if commands grow.
+// ponytail: keyword matching (English + Spanish stems), swap for a real intent parser if commands grow.
 const listening = ref(false)
 const heard = ref('')
 
 function runCommand(text) {
   heard.value = `“${text}”`
-  if (/vector|street/i.test(text)) mapStore.setMapType('light')
-  else if (/satellite/i.test(text)) mapStore.setMapType('satellite')
-  else if (/dashboard/i.test(text)) openDashboard()
-  else if (/filter/i.test(text)) sheet.value = 'filter'
-  else if (/report|overview/i.test(text)) sheet.value = 'report'
+  if (/vector|street|calle/i.test(text)) mapStore.setMapType('light')
+  else if (/sat[eé]l/i.test(text)) mapStore.setMapType('satellite')
+  else if (/dashboard|panel/i.test(text)) openDashboard()
+  else if (/filt/i.test(text)) sheet.value = 'filter'
+  else if (/report|overview|informe|resumen/i.test(text)) sheet.value = 'report'
   else if (/sensor|list/i.test(text)) sheet.value = 'list'
-  else heard.value += ' — sorry, I don’t know that one yet.'
+  else heard.value += t(' — sorry, I don’t know that one yet.')
 }
 
 function listen() {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
   if (!Recognition) {
-    heard.value = 'Voice input is not supported in this browser.'
+    heard.value = t('Voice input is not supported in this browser.')
     return
   }
   const recognition = new Recognition()
-  recognition.lang = 'en-US'
+  recognition.lang = lang() === 'es' ? 'es-MX' : 'en-US'
   recognition.onresult = (e) => runCommand(e.results[0][0].transcript)
-  recognition.onerror = () => (heard.value = 'Could not hear you — try again.')
+  recognition.onerror = () =>
+    (heard.value = t('Could not hear you — try again.'))
   recognition.onend = () => (listening.value = false)
   listening.value = true
   recognition.start()

@@ -24,13 +24,13 @@
           :class="[getValueColor(key, value), 'dark:text-white']"
           data-testid="stat-value"
         >
-          {{ value }}
+          {{ t(value) }}
         </h3>
         <p
           class="text-sm text-gray-600 dark:text-gray-300 mt-2"
           data-testid="stat-key"
         >
-          {{ key }}
+          {{ t(key) }}
         </p>
       </div>
     </div>
@@ -38,6 +38,8 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '../../utils/i18n'
+
 /**
  * Props for the SensorStats component
  * @typedef {Object} SensorStatsProps

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useDashboardStore } from './dashboard'
 import * as turf from '@turf/turf'
+import { t, lang } from '../utils/i18n'
 
 export interface Sensor {
   moduleid: string
@@ -128,7 +129,7 @@ export const useSensorDetailStore = defineStore('sensorDetail', () => {
           const cluster = processed[id]
           clusterDetailsWithLabels.value[cluster.id] = {
             ...cluster,
-            label: 'Loading...',
+            label: t('Loading...'),
             isLoadingLabel: true,
           }
 
@@ -345,7 +346,7 @@ export const useSensorDetailStore = defineStore('sensorDetail', () => {
       'pk.eyJ1IjoiY2VzYW5kb3ZhbDA5IiwiYSI6ImNsdHl3OXI0eTBoamkya3MzamprbmlsMTUifQ.bIy013nDKsteOtWQRZMjqw'
 
     const [longitude, latitude] = centroidCoords
-    const geocodingUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?access_token=${mapboxToken}&types=place&limit=1`
+    const geocodingUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?access_token=${mapboxToken}&types=place&limit=1&language=${lang()}`
 
     try {
       const response = await fetch(geocodingUrl)
@@ -357,12 +358,12 @@ export const useSensorDetailStore = defineStore('sensorDetail', () => {
       }
       const data = await response.json()
 
-      let label = 'Unknown Location'
+      let label = t('Unknown Location')
       if (data.features && data.features.length > 0) {
         label =
           data.features[0].place_name ||
           data.features[0].text ||
-          'Nearby Location'
+          t('Nearby Location')
       }
 
       if (clusterDetailsWithLabels.value[clusterId]) {
@@ -374,7 +375,9 @@ export const useSensorDetailStore = defineStore('sensorDetail', () => {
         error
       )
       if (clusterDetailsWithLabels.value[clusterId]) {
-        clusterDetailsWithLabels.value[clusterId].label = 'Error fetching label'
+        clusterDetailsWithLabels.value[clusterId].label = t(
+          'Error fetching label'
+        )
         clusterDetailsWithLabels.value[clusterId].labelError = error.message
       }
     } finally {

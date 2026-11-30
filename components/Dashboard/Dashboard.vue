@@ -25,8 +25,8 @@
       >
         <template #header>
           <DashboardHeader
-            title="Sensor Overview"
-            :badge-text="`Updated: ${lastUpdated}`"
+            :title="t('Sensor Overview')"
+            :badge-text="`${t('Updated:')} ${lastUpdated}`"
             badge-color="gray"
             @close="closeDashboard"
           />
@@ -65,6 +65,7 @@ import { useDashboardStore } from '../../stores/dashboard'
 import SensorTile from './SensorTile.vue'
 import OverviewContent from './OverviewContent.vue'
 import DashboardHeader from './DashboardHeader.vue'
+import { t, lang } from '../../utils/i18n'
 
 /**
  * Sensor Detail store instance
@@ -89,7 +90,7 @@ const { sensors } = storeToRefs(sensorDetailStore)
  * @type {import('vue').Ref<string>}
  */
 const overviewDescription = ref(
-  'This dashboard provides an overview of all sensor data across the world.'
+  t('This dashboard provides an overview of all sensor data across the world.')
 )
 
 /**
@@ -97,14 +98,14 @@ const overviewDescription = ref(
  * @returns {string} Formatted date string of the latest update
  */
 const lastUpdated = computed(() => {
-  if (!sensors.value.length) return 'No data'
+  if (!sensors.value.length) return t('No data')
   const dates = sensors.value.map((sensor) => {
     const timestamp = new Date(sensor.timestamp)
     timestamp.setHours(timestamp.getHours() - 5)
     return timestamp.getTime()
   })
   const latestDate = new Date(Math.max(...dates))
-  return latestDate.toLocaleString('en-US', {
+  return latestDate.toLocaleString(lang(), {
     timeZone: 'America/New_York',
     year: 'numeric',
     month: '2-digit',
@@ -122,17 +123,17 @@ const lastUpdated = computed(() => {
 const overviewStats = computed(() => [
   {
     value: sensors.value.length,
-    label: 'Total Sensors',
+    label: t('Total Sensors'),
   },
   {
     value: displayFields.value.length,
-    label: 'Measured Values',
+    label: t('Measured Values'),
   },
   {
     value: sensors.value.filter(
       (sensor) => sensor.temperature === 0 && sensor.relative_humidity === 0
     ).length,
-    label: 'Inactive Sensors',
+    label: t('Inactive Sensors'),
   },
 ])
 
@@ -247,7 +248,7 @@ const formatSensorData = (sensor: Sensor): FormattedSensor => {
     scd_humid: sensor.scd_humid,
     scd_co2: sensor.scd_co2,
     coordinates: sensor.lon && sensor.lat ? [sensor.lon, sensor.lat] : null,
-    timestamp: timestamp.toLocaleString('en-US', {
+    timestamp: timestamp.toLocaleString(lang(), {
       timeZone: 'America/New_York',
     }),
     status:

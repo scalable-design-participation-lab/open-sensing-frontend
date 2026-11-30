@@ -25,11 +25,13 @@
       </UBadge>
     </div>
     <UButton icon="i-heroicons-x-mark" color="gray" variant="ghost" size="sm" @click="$emit('close')"
-      aria-label="Close dashboard" />
+      :aria-label="t('Close dashboard')" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '../../utils/i18n'
+
 /**
  * Props for the DashboardHeader component
  * @typedef {Object} DashboardHeaderProps
